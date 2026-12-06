@@ -5,14 +5,20 @@
  *   type: custom:camera-events-card
  *   calendar_entity: calendar.camera_events
  *   max_events: 200
+ *   initial_events: 3         # optional; groups shown first (default = page_size)
+ *   page_size: 20             # optional; groups each Load More adds (default 50)
  *   default_view_mode: alerts
  *   camera_entities:
  *     Driveway: camera.driveway_high_resolution_channel
  *   person_entities:          # optional; default = every person.* entity, false = off
  *     - person.alex
  *
- * Version: 1.13.0
+ * Version: 1.14.0
  * Last Updated: 2026-11-26
+ *
+ * Changes in 1.14.0:
+ * - New initial_events and page_size options: show a few events first, Load More adds page_size
+ * - Fix: Load More no longer shows when max_events is reached (it did nothing)
  *
  * Changes in 1.13.0:
  * - No card changes. The blueprint gained optional phone alerts, grouping and
@@ -195,7 +201,7 @@ class CameraEventsCard extends HTMLElement {
     this._datePreset = 'today';
 
     // Filter state
-    this._displayLimit = 50;
+    this._displayLimit = this._initialLimit();
     this._viewMode = 'alerts'; // 'alerts', 'groups', or 'all'
 
     // Group expansion state (set of LeadTime keys that are expanded)
@@ -260,6 +266,7 @@ class CameraEventsCard extends HTMLElement {
   setConfig(config) {
     if (!config) throw new Error('Invalid configuration');
     this._config = { calendar_entity: 'calendar.camera_events', max_events: 200, default_view_mode: 'alerts', ...config };
+    this._displayLimit = this._initialLimit();
     // Backwards compatibility: default_lead_only: true → 'alerts', false → 'groups'
     if (!localStorage.getItem(CameraEventsCard.STORAGE_KEY)) {
       if (this._config.default_view_mode && ['alerts', 'groups', 'all'].includes(this._config.default_view_mode)) {
@@ -486,7 +493,7 @@ class CameraEventsCard extends HTMLElement {
     // Only show loading state on manual refresh
     if (!isAutoRefresh) {
       this._loading = true; this._error = null;
-      this._displayLimit = 50;
+      this._displayLimit = this._initialLimit();
       this._render();
     }
 
@@ -1038,6 +1045,17 @@ class CameraEventsCard extends HTMLElement {
     return groups;
   }
 
+  // initial_events: groups shown first (default page_size). page_size: groups each Load More adds (default 50).
+  _pageSize() {
+    const n = Number(this._config?.page_size);
+    return Number.isFinite(n) && n >= 1 ? Math.floor(n) : 50;
+  }
+
+  _initialLimit() {
+    const n = Number(this._config?.initial_events);
+    return Number.isFinite(n) && n >= 1 ? Math.floor(n) : this._pageSize();
+  }
+
   _getDisplayedGroups() {
     const limit = Math.min(this._displayLimit, this._config.max_events);
     return this._getFilteredGroups().slice(0, limit);
@@ -1540,7 +1558,7 @@ class CameraEventsCard extends HTMLElement {
     // View mode dropdown
     this.shadowRoot.querySelector('.view-mode-select')?.addEventListener('change', (e) => {
       this._viewMode = e.target.value;
-      this._displayLimit = 50;
+      this._displayLimit = this._initialLimit();
       this._expandedGroups.clear(); // Reset expansion state when switching modes
       this._savePreferences();
       this._render();
@@ -1548,14 +1566,14 @@ class CameraEventsCard extends HTMLElement {
     // Camera filter dropdown
     this.shadowRoot.querySelector('.camera-filter')?.addEventListener('change', (e) => {
       this._cameraFilter = e.target.value;
-      this._displayLimit = 50;
+      this._displayLimit = this._initialLimit();
       this._savePreferences();
       this._render();
     });
     // Type filter dropdown
     this.shadowRoot.querySelector('.type-filter')?.addEventListener('change', (e) => {
       this._typeFilter = e.target.value;
-      this._displayLimit = 50;
+      this._displayLimit = this._initialLimit();
       this._savePreferences();
       this._render();
     });
@@ -1596,7 +1614,7 @@ class CameraEventsCard extends HTMLElement {
 
     // Other buttons
     this.shadowRoot.querySelector('.refresh-btn')?.addEventListener('click', () => { this._setRefreshInterval(180000); this._loadEvents(); });
-    this.shadowRoot.querySelector('.load-more')?.addEventListener('click', () => { this._displayLimit += 50; this._setRefreshInterval(300000); this._render(); });
+    this.shadowRoot.querySelector('.load-more')?.addEventListener('click', () => { this._displayLimit += this._pageSize(); this._setRefreshInterval(300000); this._render(); });
   }
 
   getCardSize() { return 4; }
@@ -1605,4 +1623,4 @@ class CameraEventsCard extends HTMLElement {
 customElements.define('camera-events-card', CameraEventsCard);
 window.customCards = window.customCards || [];
 window.customCards.push({ type: 'camera-events-card', name: 'UniFi Protect Events Card', description: 'UniFi Protect detections with thumbnails, snapshots and video', preview: true });
-console.info('%c CAMERA-EVENTS-CARD %c v1.13.0 ', 'color:white;background:#3498db;font-weight:bold;', 'color:#3498db;background:white;font-weight:bold;');
+console.info('%c CAMERA-EVENTS-CARD %c v1.14.0 ', 'color:white;background:#3498db;font-weight:bold;', 'color:#3498db;background:white;font-weight:bold;');
