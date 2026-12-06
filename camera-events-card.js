@@ -1337,7 +1337,8 @@ class CameraEventsCard extends HTMLElement {
     const filteredGroups = this._getFilteredGroups();
     const displayedGroups = this._getDisplayedGroups();
     const totalEvents = this._getTotalEventCount();
-    const hasMore = displayedGroups.length < filteredGroups.length;
+    // Load More can only reveal groups up to max_events; past that it would do nothing.
+    const hasMore = displayedGroups.length < Math.min(filteredGroups.length, this._config.max_events);
 
     this.shadowRoot.innerHTML = `
       <style>
