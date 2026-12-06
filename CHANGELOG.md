@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.14.0 — 2026-12-05
+
+- New `initial_events` and `page_size` options. A home-view preview can show 3 events and still load more.
+- Fix: **Load more** no longer appears once `max_events` is reached. Before, it showed and did nothing.
+
 ## 1.13.0 — 2026-11-26
 
 Blueprint only; the card is unchanged. Re-import the blueprint to get it. Existing automations keep working, with every new option off.

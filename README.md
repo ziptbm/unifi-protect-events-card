@@ -115,7 +115,9 @@ The card works best on its own view, or in a tall section.
 | Option | Default | What it does |
 |---|---|---|
 | `calendar_entity` | `calendar.camera_events` | Calendar the events are read from |
-| `max_events` | `200` | The most groups the card will load. It shows 50 at a time, with **Load more** for the rest. |
+| `max_events` | `200` | The most groups the card will load. |
+| `initial_events` | `page_size` | Groups shown before **Load more** is tapped. Use a small number for a preview, such as `3` on a home view. |
+| `page_size` | `50` | Groups each **Load more** tap adds, up to `max_events`. |
 | `default_view_mode` | `alerts` | Starting view: `alerts`, `groups` or `all`. Only used until you pick one on the card. |
 | `camera_entities` | auto | Maps a camera name to its camera entity, for the full-frame snapshot. Usually not needed: the card finds `<Camera> High resolution channel` by itself. |
 | `person_entities` | every `person.*` | People to check for arrivals and departures. Give a list to limit it, or `false` to turn it off. |

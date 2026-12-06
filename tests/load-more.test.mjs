@@ -52,10 +52,10 @@ function events(count) {
   return out;
 }
 
-async function cardWith(maxEvents, count) {
+async function cardWith(maxEvents, count, extra = {}) {
   storage.clear();
   const card = new CameraEventsCard();
-  card.setConfig({ calendar_entity: 'calendar.camera_events', max_events: maxEvents, default_view_mode: 'alerts' });
+  card.setConfig({ calendar_entity: 'calendar.camera_events', max_events: maxEvents, default_view_mode: 'alerts', ...extra });
   const list = events(count);
   card._hass = {
     callApi: async () => ({ service_response: { 'calendar.camera_events': { events: list } } }),
@@ -96,6 +96,19 @@ async function main() {
   assert.equal(capped._getDisplayedGroups().length, 100);
   assert.equal(hasLoadMore(capped), false, 'Load More shown after reaching max_events');
   console.log('PASS: Load More hides at max_events');
+
+  // Home preview: 3 first, Load More adds page_size, up to max_events.
+  const home = await cardWith(100, 40, { initial_events: 3, page_size: 20 });
+  assert.equal(home._getDisplayedGroups().length, 3);
+  assert.equal(hasLoadMore(home), true);
+  home._displayLimit += home._pageSize(); home._render();
+  assert.equal(home._getDisplayedGroups().length, 23);
+  home._displayLimit += home._pageSize(); home._render();
+  assert.equal(home._getDisplayedGroups().length, 40);
+  assert.equal(hasLoadMore(home), false);
+  await home._loadEvents();
+  assert.equal(home._getDisplayedGroups().length, 3, 'Manual refresh returns to initial_events');
+  console.log('PASS: initial_events and page_size');
 }
 
 main().catch((error) => { console.error(error); process.exitCode = 1; });
