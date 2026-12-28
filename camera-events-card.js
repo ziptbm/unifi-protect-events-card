@@ -147,6 +147,16 @@
  */
 
 class CameraEventsCard extends HTMLElement {
+  _html(value) {
+    return String(value ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;');
+  }
+
+  _selectorValue(value) {
+    const text = String(value);
+    return /^[a-z0-9_-]+$/i.test(text) ? text : CSS.escape(text);
+  }
+
   static STORAGE_KEY = 'camera-events-card-prefs';
 
   static COLORS = {
@@ -399,7 +409,7 @@ class CameraEventsCard extends HTMLElement {
       img.className = thumbnail ? 'popup-thumb' : 'popup-snapshot';
       container.replaceChildren(img);
       if (thumbnail) {
-        const listImage = this.shadowRoot.querySelector(`img[data-event-id="${event.event_id}"]`);
+        const listImage = this.shadowRoot.querySelector(`img[data-event-id="${this._selectorValue(event.event_id)}"]`);
         if (listImage) { listImage.src = blobUrl; listImage.style.opacity = '1'; }
       }
     } else {
@@ -478,7 +488,7 @@ class CameraEventsCard extends HTMLElement {
       if (!this._thumbnailCache.has(event.event_id)) {
         const blobUrl = await this._fetchWithAuth(event.thumbnail_url, this._thumbnailCache, event.event_id);
         if (blobUrl) {
-          const img = this.shadowRoot.querySelector(`img[data-event-id="${event.event_id}"]`);
+          const img = this.shadowRoot.querySelector(`img[data-event-id="${this._selectorValue(event.event_id)}"]`);
           if (img) { img.src = blobUrl; img.style.opacity = '1'; }
         }
       }
@@ -581,7 +591,7 @@ class CameraEventsCard extends HTMLElement {
    */
   _toggleGroupDOM(groupKey) {
     if (this._viewMode !== 'groups') return;
-    const groupEl = this.shadowRoot.querySelector(`.event-group[data-group-key="${groupKey}"]`);
+    const groupEl = this.shadowRoot.querySelector(`.event-group[data-group-key="${this._selectorValue(groupKey)}"]`);
     if (!groupEl) return;
 
     const expandIcon = groupEl.querySelector('.group-expand-icon');
@@ -705,7 +715,7 @@ class CameraEventsCard extends HTMLElement {
       const response = await this._hass.fetchWithAuth(url);
       if (response.ok) return await response.json();
     } catch (e) {
-      console.warn('PersonContext: Failed to fetch person history', e);
+      console.warn('PersonContext: Failed to fetch person history');
     }
     return [];
   }
@@ -1251,24 +1261,24 @@ class CameraEventsCard extends HTMLElement {
         <div class="popup-content">
           <div class="popup-header">
             <div class="popup-icon" style="background:${colors.bg};"><ha-icon icon="${icon}" style="color:${colors.icon};"></ha-icon></div>
-            <div class="popup-title">${title}</div>
+            <div class="popup-title">${this._html(title)}</div>
             <button class="popup-close"><ha-icon icon="mdi:close"></ha-icon></button>
           </div>
           <div class="popup-images">
             <div class="popup-image-section">
               <div class="popup-image-label">Detection</div>
-              <div class="popup-thumbnail-container">${thumbnailUrl ? `<img src="${thumbnailUrl}" class="popup-thumb">` : 'Loading...'}</div>
+              <div class="popup-thumbnail-container">${thumbnailUrl ? `<img src="${this._html(thumbnailUrl)}" class="popup-thumb">` : 'Loading...'}</div>
             </div>
             <div class="popup-image-section">
               <div class="popup-image-label">Full Frame</div>
               <div class="popup-snapshot-container">
-                ${snapshotUrl ? `<img src="${snapshotUrl}" class="popup-snapshot">` : '<div class="popup-snapshot-placeholder"><div class="loading-spinner"></div></div>'}
+                ${snapshotUrl ? `<img src="${this._html(snapshotUrl)}" class="popup-snapshot">` : '<div class="popup-snapshot-placeholder"><div class="loading-spinner"></div></div>'}
               </div>
             </div>
           </div>
           <div class="popup-meta">
-            <span>${time}${popupContext ? ` <span class="popup-person-context">• ${popupContext}</span>` : ''}</span>
-            <span class="popup-status ${event.status}">${event.status}</span>
+            <span>${time}${popupContext ? ` <span class="popup-person-context">• ${this._html(popupContext)}</span>` : ''}</span>
+            <span class="popup-status ${this._html(event.status)}">${this._html(event.status)}</span>
           </div>
           <button class="popup-video-btn"><ha-icon icon="mdi:play-circle"></ha-icon> Load Video</button>
           <div class="popup-video-container"><video controls class="popup-video"></video></div>
@@ -1442,7 +1452,7 @@ class CameraEventsCard extends HTMLElement {
           <button class="refresh-btn" title="Refresh"><ha-icon icon="mdi:refresh"></ha-icon></button>
         </div>
 
-        ${this._loading ? '<div class="loading">Loading...</div>' : this._error ? `<div class="error">${this._error}</div>` : `
+        ${this._loading ? '<div class="loading">Loading...</div>' : this._error ? `<div class="error">${this._html(this._error)}</div>` : `
           <div class="filters">
             <select class="view-mode-select${this._viewMode === 'alerts' ? ' alerts-mode' : ''}">
               <option value="alerts" ${this._viewMode === 'alerts' ? 'selected' : ''}>Alerts</option>
@@ -1452,11 +1462,11 @@ class CameraEventsCard extends HTMLElement {
             <div class="filter-sep"></div>
             <select class="filter-select camera-filter">
               <option value="all" ${this._cameraFilter === 'all' ? 'selected' : ''}>All Cameras</option>
-              ${cameras.map(c => `<option value="${c}" ${this._cameraFilter === c ? 'selected' : ''}>${c}</option>`).join('')}
+              ${cameras.map(c => `<option value="${this._html(c)}" ${this._cameraFilter === c ? 'selected' : ''}>${this._html(c)}</option>`).join('')}
             </select>
             <select class="filter-select type-filter">
               <option value="all" ${this._typeFilter === 'all' ? 'selected' : ''}>All Types</option>
-              ${types.map(t => `<option value="${t}" ${this._typeFilter === t ? 'selected' : ''}>${t.charAt(0).toUpperCase() + t.slice(1)}</option>`).join('')}
+              ${types.map(t => `<option value="${this._html(t)}" ${this._typeFilter === t ? 'selected' : ''}>${this._html(t.charAt(0).toUpperCase() + t.slice(1))}</option>`).join('')}
             </select>
           </div>
 
@@ -1489,7 +1499,7 @@ class CameraEventsCard extends HTMLElement {
       const e = group.header;
       const dateLabel = this._formatDateLabel(e.timestamp);
       if (dateLabel !== lastDate) {
-        html += `<div class="date-header">${dateLabel}</div>`;
+        html += `<div class="date-header">${this._html(dateLabel)}</div>`;
         lastDate = dateLabel;
       }
 
@@ -1497,7 +1507,7 @@ class CameraEventsCard extends HTMLElement {
       const isExpanded = hasChildren && this._expandedGroups.has(group.groupKey);
       const groupLabel = this._getGroupLabel(group);
 
-      html += `<div class="event-group" data-group-key="${group.groupKey}">`;
+      html += `<div class="event-group" data-group-key="${this._html(group.groupKey)}">`;
 
       // Group header
       html += `<div class="group-header">`;
@@ -1524,23 +1534,23 @@ class CameraEventsCard extends HTMLElement {
     const type = e.detection_type.charAt(0).toUpperCase() + e.detection_type.slice(1);
     const thumb = this._thumbnailCache.get(e.event_id);
     const context = this._personContextMap.get(e.event_id);
-    const contextHtml = context ? ` <span class="person-context">• ${context}</span>` : '';
+    const contextHtml = context ? ` <span class="person-context">• ${this._html(context)}</span>` : '';
 
     // Group label for headers (replaces per-event chips)
     let labelHtml = '';
     if (groupLabel) {
-      labelHtml = `<span class="group-label" style="background:${groupLabel.color}22; color:${groupLabel.color};">${groupLabel.text}</span>`;
+      labelHtml = `<span class="group-label" style="background:${groupLabel.color}22; color:${groupLabel.color};">${this._html(groupLabel.text)}</span>`;
     }
 
     return `
-      <div class="event" data-id="${e.event_id}" ${isGroupHeader ? `data-group-toggle="${e.event_id}"` : ''}>
+      <div class="event" data-id="${this._html(e.event_id)}" ${isGroupHeader ? `data-group-toggle="${this._html(e.event_id)}"` : ''}>
         <div class="event-icon" style="background:${colors.bg};"><ha-icon icon="${icon}" style="color:${colors.icon};"></ha-icon></div>
         <div class="event-info">
-          <div class="event-title">${type} – ${e.camera_friendly}${isGroupHeader && childCount > 0 ? `<span class="group-badge">+${childCount}</span>` : ''}${labelHtml}</div>
-          <div class="event-meta"><span class="status-dot ${e.status}"></span>${this._formatTime(e.timestamp)}${contextHtml}</div>
+          <div class="event-title">${this._html(type)} – ${this._html(e.camera_friendly)}${isGroupHeader && childCount > 0 ? `<span class="group-badge">+${childCount}</span>` : ''}${labelHtml}</div>
+          <div class="event-meta"><span class="status-dot ${this._html(e.status)}"></span>${this._formatTime(e.timestamp)}${contextHtml}</div>
         </div>
         ${isGroupHeader && childCount > 0 ? `<ha-icon icon="mdi:chevron-down" class="group-expand-icon ${isExpanded ? 'expanded' : ''}"></ha-icon>` : ''}
-        <img class="event-thumb" data-event-id="${e.event_id}" src="${thumb || 'data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22/>'}" style="${thumb ? 'opacity:1' : ''}">
+        <img class="event-thumb" data-event-id="${this._html(e.event_id)}" src="${this._html(thumb) || 'data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22/>'}" style="${thumb ? 'opacity:1' : ''}">
       </div>`;
   }
 
