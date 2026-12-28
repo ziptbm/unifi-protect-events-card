@@ -13,8 +13,12 @@
  *   person_entities:          # optional; default = every person.* entity, false = off
  *     - person.alex
  *
- * Version: 1.14.0
- * Last Updated: 2026-11-26
+ * Version: 1.14.1
+ * Last Updated: 2026-12-28
+ *
+ * Changes in 1.14.1:
+ * - Escape display values and handle punctuation in event and group selectors.
+ * - Omit raw error details from person history warnings.
  *
  * Changes in 1.14.0:
  * - New initial_events and page_size options: show a few events first, Load More adds page_size
@@ -1633,4 +1637,4 @@ class CameraEventsCard extends HTMLElement {
 customElements.define('camera-events-card', CameraEventsCard);
 window.customCards = window.customCards || [];
 window.customCards.push({ type: 'camera-events-card', name: 'UniFi Protect Events Card', description: 'UniFi Protect detections with thumbnails, snapshots and video', preview: true });
-console.info('%c CAMERA-EVENTS-CARD %c v1.14.0 ', 'color:white;background:#3498db;font-weight:bold;', 'color:#3498db;background:white;font-weight:bold;');
+console.info('%c CAMERA-EVENTS-CARD %c v1.14.1 ', 'color:white;background:#3498db;font-weight:bold;', 'color:#3498db;background:white;font-weight:bold;');

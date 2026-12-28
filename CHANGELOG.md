@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.14.1 — 2026-12-28
+
+- Display camera names, event labels and person context as text, including special characters.
+- Handle punctuation in event IDs and group selectors.
+- Keep raw person history errors out of the browser console.
+- No configuration changes or blueprint re-import required.
+
 ## 1.14.0 — 2026-12-05
 
 - New `initial_events` and `page_size` options. A home-view preview can show 3 events and still load more.
